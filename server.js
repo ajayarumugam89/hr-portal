@@ -119,7 +119,16 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === 'POST' && url.pathname.startsWith('/api/')) {
     if (!authed(req)) return json(res, 401, { error: 'bad token' });
-    if (url.pathname === '/api/off') { setUp(false); return json(res, 200, { up: false }); }
+    if (url.pathname === '/api/off') {
+      setUp(false);
+      // Mark the Tomcat CI Non-Operational so ServiceNow's status (and the restart watcher) reflect the outage.
+      // The monitor still raises the real critical event from the health probe.
+      if (snConfigured()) {
+        try { await fetch(`${SN_INSTANCE}/api/global/hrdemo/toggle`, { method: 'POST', headers: { Authorization: snAuth(), 'Content-Type': 'application/json' }, body: JSON.stringify({ state: 'down' }) }); }
+        catch (e) { log('toggle call failed', e.message); }
+      }
+      return json(res, 200, { up: false });
+    }
     if (url.pathname === '/api/on') { setUp(true); return json(res, 200, { up: true }); }
     if (url.pathname === '/api/reset') {
       setUp(true);
