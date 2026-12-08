@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Acme People Hub</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  body{margin:0;font-family:Segoe UI,Helvetica,Arial,sans-serif;background:#f4f6f8;color:#1c2b36}
+  header{background:#12344d;color:#fff;padding:18px 32px;font-size:22px;font-weight:600}
+  #banner{padding:14px 32px;font-weight:600;color:#fff;background:#1e8e3e;transition:background .3s}
+  #banner.down{background:#c5221f}
+  main{max-width:900px;margin:32px auto;padding:0 24px;display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+  .tile{background:#fff;border-radius:10px;padding:28px;box-shadow:0 1px 4px #0002;font-size:18px;transition:opacity .3s}
+  body.down .tile{opacity:.35;filter:grayscale(1);pointer-events:none}
+  .tile small{display:block;margin-top:6px;color:#667;font-size:13px}
+</style></head>
+<body>
+<header>Acme People Hub</header>
+<div id="banner">All services operational</div>
+<main>
+  <div class="tile">Payslips<small>View and download</small></div>
+  <div class="tile">Leave<small>Balance and requests</small></div>
+  <div class="tile">Policies<small>HR handbook</small></div>
+  <div class="tile">Benefits<small>Plans and enrolment</small></div>
+</main>
+<script src="config.js" onerror="void 0"></script>
+<script>
+  // Engagement Messenger: paste the snippet from the instance (Site configuration) into config.js
+  async function tick(){
+    try{
+      const s=await (await fetch('/api/state')).json();
+      const b=document.getElementById('banner');
+      b.textContent=s.up?'All services operational':'HR Portal is currently unavailable';
+      b.classList.toggle('down',!s.up); document.body.classList.toggle('down',!s.up);
+    }catch(e){}
+  }
+  tick(); setInterval(tick,2000);
+</script>
+</body></html>

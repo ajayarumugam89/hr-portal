@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: hr-portal-demo
+    runtime: node
+    plan: free
+    buildCommand: ""
+    startCommand: node server.js
+    healthCheckPath: /api/state
+    envVars:
+      - key: SN_INSTANCE
+        value: https://demobcrmiraptor172555.service-now.com
+      - key: SN_USER
+        sync: false
+      - key: SN_PASSWORD
+        sync: false
+      - key: ADMIN_TOKEN
+        sync: false
+      - key: EVENT_NODE
+        value: hrportal-app01

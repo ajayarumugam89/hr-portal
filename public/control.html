@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>HR Portal demo control</title>
+<style>
+  body{font-family:Segoe UI,Helvetica,Arial,sans-serif;max-width:560px;margin:40px auto;padding:0 20px;color:#1c2b36}
+  button{font-size:18px;padding:14px 22px;margin:6px 6px 6px 0;border:0;border-radius:8px;cursor:pointer;color:#fff}
+  #off{background:#c5221f}#on{background:#1e8e3e}#reset{background:#555}
+  table{margin-top:20px;width:100%;border-collapse:collapse}td{padding:8px;border-bottom:1px solid #ddd}td:first-child{color:#667;width:40%}
+  input{padding:8px;width:260px}
+</style></head><body>
+<h2>Demo control panel</h2>
+<p>Admin token: <input id="token" type="password" placeholder="ADMIN_TOKEN"></p>
+<button id="off" onclick="act('off')">Turn portal OFF</button>
+<button id="on" onclick="act('on')">Turn portal ON</button>
+<button id="reset" onclick="act('reset')">Reset demo</button>
+<table>
+  <tr><td>Portal</td><td id="up">-</td></tr>
+  <tr><td>ServiceNow CI status</td><td id="sn">-</td></tr>
+  <tr><td>Incident</td><td id="inc">-</td></tr>
+  <tr><td>Last event sent</td><td id="ev">-</td></tr>
+</table>
+<script>
+  const t=document.getElementById('token'); t.value=localStorage.tok||''; t.oninput=()=>localStorage.tok=t.value;
+  async function act(a){
+    const r=await fetch('/api/'+a,{method:'POST',headers:{'x-admin-token':t.value}});
+    if(r.status===401) alert('Bad admin token');
+  }
+  async function tick(){
+    try{
+      const s=await (await fetch('/api/state')).json();
+      up.textContent=s.up?'UP':'DOWN'; up.style.color=s.up?'#1e8e3e':'#c5221f';
+      sn.textContent=s.sn||'-'; inc.textContent=s.incident||'none';
+      ev.textContent=s.lastEvent?`sev ${s.lastEvent.severity} at ${s.lastEvent.at.slice(11,19)}`:'-';
+    }catch(e){}
+  }
+  tick(); setInterval(tick,2000);
+</script></body></html>
